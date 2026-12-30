@@ -3,8 +3,9 @@ package com.urlshortener.url_shortener.Service;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 
-
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.urlshortener.url_shortener.entity.ShortUrl;
 import com.urlshortener.url_shortener.entity.User;
@@ -82,5 +83,18 @@ public class ShortUrlService {
         shortUrl.setUser(user);
 
         return shortUrlRepository.save(shortUrl);
+    }
+
+    public String getOriginalUrl(String shortCode){
+
+        
+        ShortUrl shortUrl = shortUrlRepository
+        .findByShortCode(shortCode)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND, "URL not found"
+        ));
+
+        return shortUrl.getOriginalUrl();
+        
     }
 }

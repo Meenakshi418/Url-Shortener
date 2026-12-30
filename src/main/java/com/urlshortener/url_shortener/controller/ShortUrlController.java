@@ -14,6 +14,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
+import org.springframework.web.servlet.view.RedirectView;
+
 
 
 @RestController
@@ -30,6 +35,14 @@ public class ShortUrlController {
     public ShortUrl shortenUrl(@RequestBody @Valid ShortUrlRequest request, @AuthenticationPrincipal UserDetails userDetails) {
         
         return shortUrlService.createShortUrl(request.getOriginalUrl(), userDetails.getUsername()) ;
+    }
+    
+
+    @GetMapping("/{shortCode}")
+    public RedirectView redirectUrl(@PathVariable String shortCode) {
+
+        String originalUrl = shortUrlService.getOriginalUrl(shortCode);
+        return new RedirectView(originalUrl);
     }
     
 }
