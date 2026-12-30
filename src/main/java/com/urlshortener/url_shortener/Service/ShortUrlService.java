@@ -27,7 +27,8 @@ public class ShortUrlService {
         this.userRepository = userRepository;
     }
 
-    public ShortUrl createShortUrl(String originalUrl, User user) {
+
+    public ShortUrl createShortUrl(String originalUrl, LocalDateTime expiresAt, User user) {
         
         String shortCode;
 
@@ -40,6 +41,7 @@ public class ShortUrlService {
         shortUrl.setOriginalUrl(originalUrl);
         shortUrl.setShortCode(shortCode);
         shortUrl.setCreatedAt(LocalDateTime.now());
+        shortUrl.setExpiresAt(expiresAt);
         shortUrl.setUser(user);
 
         return shortUrlRepository.save(shortUrl);
@@ -62,12 +64,18 @@ public class ShortUrlService {
     }
 
 
-    public ShortUrl createShortUrl(String originalUrl, String email) {
+    public ShortUrl createShortUrl(String originalUrl,LocalDateTime expiresAt, String email) {
         User user = userRepository.findByEmail(email);
         if (user == null ){
             throw new RuntimeException("Authenticated user is not found");
         }
 
+        if (expiresAt != null && !expiresAt.isAfter(LocalDateTime.now())) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Expiry time must be in the future"
+            );
+        }
         String shortCode;
 
         do {
@@ -80,6 +88,7 @@ public class ShortUrlService {
         shortUrl.setOriginalUrl(originalUrl);
         shortUrl.setShortCode(shortCode);
         shortUrl.setCreatedAt(LocalDateTime.now());
+        shortUrl.setExpiresAt(expiresAt);
         shortUrl.setUser(user);
 
         return shortUrlRepository.save(shortUrl);
@@ -93,6 +102,16 @@ public class ShortUrlService {
         .orElseThrow(() -> new ResponseStatusException(
             HttpStatus.NOT_FOUND, "URL not found"
         ));
+
+        LocalDateTime expiresAt = shortUrl.getExpiresAt();
+
+        if (expiresAt != null && LocalDateTime.now().isAfter(expiresAt)) {
+            throw new ResponseStatusException(
+                HttpStatus.GONE, "This URL has expired"
+            );
+        }
+
+        shortUrlRepository.updateClickCount(shortCode);
 
         return shortUrl.getOriginalUrl();
         

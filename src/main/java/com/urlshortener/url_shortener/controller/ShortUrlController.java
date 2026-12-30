@@ -34,7 +34,7 @@ public class ShortUrlController {
     @PostMapping("/shorten")
     public ShortUrl shortenUrl(@RequestBody @Valid ShortUrlRequest request, @AuthenticationPrincipal UserDetails userDetails) {
         
-        return shortUrlService.createShortUrl(request.getOriginalUrl(), userDetails.getUsername()) ;
+        return shortUrlService.createShortUrl(request.getOriginalUrl(), request.getExpiresAt(), userDetails.getUsername()) ;
     }
     
 
