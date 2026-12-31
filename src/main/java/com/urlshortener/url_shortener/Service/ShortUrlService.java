@@ -45,7 +45,7 @@ public class ShortUrlService {
     }
 
 
-    public ShortUrlResponse createShortUrl(String originalUrl,LocalDateTime expiresAt, String email) {
+    public ShortUrlResponse createShortUrl(String originalUrl,LocalDateTime expiresAt,String customAlias, String email) {
         User user = userRepository.findByEmail(email);
         if (user == null ){
             throw new RuntimeException("Authenticated user is not found");
@@ -59,9 +59,21 @@ public class ShortUrlService {
         }
         String shortCode;
 
-        do {
-            shortCode = generateShortCode();
-        } while(shortUrlRepository.existsByShortCode(shortCode));
+        if(customAlias == null){
+            do {
+                shortCode = generateShortCode();
+            } while(shortUrlRepository.existsByShortCode(shortCode));
+
+        } else {
+            if (shortUrlRepository.existsByShortCode(customAlias)){
+                throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Custom alias is already taken"
+                );
+            }
+
+            shortCode = customAlias;
+        }
         
 
         ShortUrl shortUrl = new ShortUrl();

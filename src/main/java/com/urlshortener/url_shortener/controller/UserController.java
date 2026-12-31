@@ -10,7 +10,6 @@ import com.urlshortener.url_shortener.dto.UserRequest;
 import com.urlshortener.url_shortener.dto.UserResponse;
 import com.urlshortener.url_shortener.dto.LoginRequest;
 import com.urlshortener.url_shortener.dto.LoginResponse;
-import com.urlshortener.url_shortener.entity.User;
 import com.urlshortener.url_shortener.Service.UserService;
 
 
