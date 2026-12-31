@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 import com.urlshortener.url_shortener.dto.UserRequest;
+import com.urlshortener.url_shortener.dto.UserResponse;
 import com.urlshortener.url_shortener.dto.LoginRequest;
 import com.urlshortener.url_shortener.dto.LoginResponse;
 import com.urlshortener.url_shortener.entity.User;
@@ -24,7 +25,7 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public User registerUser(@RequestBody @Valid UserRequest request) {
+    public UserResponse registerUser(@RequestBody @Valid UserRequest request) {
         return userService.registerUser(request);
     }
 

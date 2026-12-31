@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.urlshortener.url_shortener.dto.UserRequest;
+import com.urlshortener.url_shortener.dto.UserResponse;
 import com.urlshortener.url_shortener.dto.LoginRequest;
 import com.urlshortener.url_shortener.dto.LoginResponse;
 import com.urlshortener.url_shortener.entity.User;
@@ -32,7 +33,7 @@ public class UserService {
         return userRepository.count();
     }
 
-    public User registerUser(UserRequest request){
+    public UserResponse registerUser(UserRequest request){
 
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new ResponseStatusException(
@@ -51,7 +52,17 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setCreatedAt(LocalDateTime.now());
 
-        return userRepository.save(user);
+        User savedResponse = userRepository.save(user);
+
+        UserResponse response = new UserResponse();
+
+        response.setId(savedResponse.getId());
+        response.setUsername(savedResponse.getUsername());
+        response.setEmail(savedResponse.getEmail());
+        response.setCreatedAt(savedResponse.getCreatedAt());
+
+        return response;
+
     }
 
 

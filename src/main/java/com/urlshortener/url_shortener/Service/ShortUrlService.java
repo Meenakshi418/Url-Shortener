@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.urlshortener.url_shortener.dto.ShortUrlResponse;
 import com.urlshortener.url_shortener.entity.ShortUrl;
 import com.urlshortener.url_shortener.entity.User;
 import com.urlshortener.url_shortener.repository.ShortUrlRepository;
@@ -28,26 +29,6 @@ public class ShortUrlService {
     }
 
 
-    public ShortUrl createShortUrl(String originalUrl, LocalDateTime expiresAt, User user) {
-        
-        String shortCode;
-
-        do {
-            shortCode = generateShortCode();
-        } while(shortUrlRepository.existsByShortCode(shortCode));
-
-        ShortUrl shortUrl = new ShortUrl();
-
-        shortUrl.setOriginalUrl(originalUrl);
-        shortUrl.setShortCode(shortCode);
-        shortUrl.setCreatedAt(LocalDateTime.now());
-        shortUrl.setExpiresAt(expiresAt);
-        shortUrl.setUser(user);
-
-        return shortUrlRepository.save(shortUrl);
-    }
-
-
     private String generateShortCode() {
         StringBuilder code = new StringBuilder();
 
@@ -64,7 +45,7 @@ public class ShortUrlService {
     }
 
 
-    public ShortUrl createShortUrl(String originalUrl,LocalDateTime expiresAt, String email) {
+    public ShortUrlResponse createShortUrl(String originalUrl,LocalDateTime expiresAt, String email) {
         User user = userRepository.findByEmail(email);
         if (user == null ){
             throw new RuntimeException("Authenticated user is not found");
@@ -91,12 +72,23 @@ public class ShortUrlService {
         shortUrl.setExpiresAt(expiresAt);
         shortUrl.setUser(user);
 
-        return shortUrlRepository.save(shortUrl);
+        ShortUrl savedUrl = shortUrlRepository.save(shortUrl);
+
+        ShortUrlResponse response = new ShortUrlResponse();
+
+        response.setId(savedUrl.getId());
+        response.setOriginalUrl(savedUrl.getOriginalUrl());
+        response.setShortCode(savedUrl.getShortCode());
+        response.setCreatedAt(savedUrl.getCreatedAt());
+        response.setExpiresAt(savedUrl.getExpiresAt());
+        response.setClickCount(savedUrl.getClickCount());
+
+        return response;
     }
+
 
     public String getOriginalUrl(String shortCode){
 
-        
         ShortUrl shortUrl = shortUrlRepository
         .findByShortCode(shortCode)
         .orElseThrow(() -> new ResponseStatusException(
