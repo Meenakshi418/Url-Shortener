@@ -17,7 +17,6 @@ import lombok.Setter;
 @Getter
 @Setter
 @Table(name = "short_urls")
-
 public class ShortUrl {
     
     @Id
